@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI对话助手</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', '微软雅黑', sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        .container {
+            text-align: center;
+            color: white;
+        }
+
+        .logo {
+            font-size: 80px;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            font-size: 48px;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .subtitle {
+            font-size: 20px;
+            opacity: 0.9;
+            margin-bottom: 60px;
+        }
+
+        .arrow-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 40px;
+        }
+
+        .text {
+            font-size: 24px;
+            font-weight: bold;
+            background: rgba(255,255,255,0.2);
+            padding: 15px 30px;
+            border-radius: 50px;
+            backdrop-filter: blur(10px);
+        }
+
+        .arrow {
+            font-size: 50px;
+            animation: bounce 1s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% {
+                transform: translateX(0);
+            }
+            50% {
+                transform: translateX(20px);
+            }
+        }
+
+        .chat-area {
+            position: fixed;
+            right: 80px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 60px;
+            height: 60px;
+            background: #9b59b6;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        }
+
+        .chat-icon {
+            font-size: 30px;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="logo">🤖</div>
+        <h1>AI 对话助手</h1>
+        <p class="subtitle">智能对话，随时为您服务</p>
+
+        <div class="arrow-container">
+            <span class="text">📌 请点击右侧紫色悬浮窗进行对话</span>
+            <span class="arrow">➡️</span>
+        </div>
+    </div>
+
+    <script src="https://lf-cdn.coze.cn/obj/unpkg/flow-platform/chat-app-sdk/1.2.0-beta.19/libs/cn/index.js"></script>
+    <script>
+        (function() {
+            // 配置参数
+            const COZE_CONFIG = {
+                botId: '7601459722226794522',
+                appId: '1154544335123',
+                publicKey: '9Rth4yMK-Mhzf1HNW6qsPIyp4IfMsQBXIdNMnvBkvNc',
+                privateKey: `-----BEGIN PRIVATE KEY-----
+MIIEvgIBADANBgkqhkiG9w0BAQEFAASCBKgwggSkAgEAAoIBAQCmwjT26gdP6C/r
+Q5zuqqxhNJLt+E3BVxqWAtwc3aKzuJCRbP5rGJ+l2YZqAsw+FN9fIU6D8OS5Hw6b
+t+TTJzR8V8gbtwrqokciQZC3CZVK4iGvyHnYmoozWuchz5nb1911f1y2ToBJaf90
+q2pVytBrhJG3/JBMn68mLiQ/5X7r/q6Huz77oE9s5P88zukGGAcO3AVgH+7VN8Oe
+OPdy6Z9vds9pxGnCQRXOhbuT/iGYqk6K51Cu8hKlGBRs4iJihuY0Ud85i98mpLSp
+Yrrz6eml8kTkZtR3WZItMrwdNxlgRE1F/B9U71B52ZmJ7QPPiYWCasreZ/zWcZ0f
+EONraJOJAgMBAAECggEACyPKGfyERIhEOzknEKKCJXQ3pIID37iL5B2Iyrzbk5nu
+vmhDjq/0akXfvtE1B6ipS1eUQSgkf2FdvnVIafqifPP4QDG4Hvh8PAOZQUD4oin9
+ChsgWKHqPYgDDLUrmA4RkznQ3bTcyQq1r/uLfPOxfJ08hsfuc8/vCWPntAUGt4kO
+IvzR7w869X0i0usv8KAPlW0u+vEG/nLp/4vTourmavxsjoiRKcA0P/NV5U9R9KpZ
+uid9o0KzvlluLc4jRPaLDr2J0vOKZ+euKYRCqGpKbQFSK73VLzw84SH4npIZeznz
+wZ0t/jh7AMsMKd+vyBzqMzbbRoO2R/Uzyi5pKWaxIQKBgQDngsfBcPPShpi68o5d
+0awhi9mxRTagQh+foWdI6mquOC1qgRQxiWF8mi5PIzTIM+HmA5F6QqVroam+0uW7
+zdo9L5oY0AICObI3sTyZ+oDh0H3bg9Lwd9sGLagRkyeHaJD06hhLIIjGoMdnqyvg
+mCMEMMs6hMxtzhNk0DM61HaBdQKBgQC4ZfZcN+xXMz6QxWXqwzcj/f5yCV5gQ7EV
+OaR4daLEbm/lnPUAxSGsm910ltcxKg6N7DDG8SIGQ80IHAOWsvmcbg2y+F6hMobG
+V8m6uMyfFtf7nhejJWtcUfDGzyKhNdVR1c/4fmazaDaCgrmOWlPGbYMd5PPO5+L4
+m3SPdOwTRQKBgQCBU1tHQlPSLQIwnMLOwgwICVmoX2OujoGf6MgLwXeqrxMfxc+E
+BJyCwJZR+vbHR8RPe3rO81/5CiwKv0E6cjoRp//LEJeuqpBV8BpMYdWRT6ie8brq
+PeoKP4L9nlicmdswFX1QqnH9k18RGFvAcPxOoPtGS1zvkgjfbjbQDFPO6QKBgCnt
+HP/Iw1bsUtxt1Yd0TXREivb4xFmU6o2N5qRw8spA5fZKIrbDG634Xnjk1xbZnieM
+vWZuazMLdXHTlMlN9k0oBLtdl36FU3mDel2XKQc/FWqjfnJczrVV+C3r6M7Iw7Dw
+sXGpo8ZE+qff+zqvtP6X5ckFRp4TwVqPVghMKGUVAoGBAIe+PN9xdMFQGtCJcc35
+pFIwCD6B+lZYDuehbmZmgfA6jg4MqkAPJF8KnNK6X2dae8lKK7T7J2aIoNbsxVfM
+u+3HoG/XQXbBWD/1j0Qt360BFTmgj5wkMjxkN7RMs/rOpdMFN2DQ0vjOzeQIdU9Q
+LoO4qD1X6QJ8/XW5y1K45Koo
+-----END PRIVATE KEY-----`
+            };
+
+            // 加载JWT库
+            function loadJwtLibrary() {
+                return new Promise((resolve, reject) => {
+                    if (window.KJUR && window.KJUR.jws && window.KJUR.jws.JWS) {
+                        resolve();
+                        return;
+                    }
+                    const script = document.createElement('script');
+                    script.src = 'https://cdnjs.cloudflare.com/ajax/libs/jsrsasign/8.0.20/jsrsasign-all-min.js';
+                    script.crossOrigin = 'anonymous';
+                    script.onload = () => {
+                        if (window.KJUR && window.KJUR.jws && window.KJUR.jws.JWS) {
+                            resolve();
+                        } else {
+                            reject(new Error('JWT库加载但未正确初始化'));
+                        }
+                    };
+                    script.onerror = () => reject(new Error('JWT库加载失败'));
+                    document.head.appendChild(script);
+                });
+            }
+
+            // 生成JWT
+            function generateCozeJwt(userUid) {
+                const header = {
+                    alg: 'RS256',
+                    typ: 'JWT',
+                    kid: COZE_CONFIG.publicKey
+                };
+                const currentTime = Math.floor(Date.now() / 1000);
+                const payload = {
+                    iss: COZE_CONFIG.appId,
+                    aud: "api.coze.cn",
+                    jti: Math.random().toString(36).substr(2, 32) + Date.now(),
+                    iat: currentTime,
+                    exp: currentTime + 3600,
+                    session_name: userUid
+                };
+                return window.KJUR.jws.JWS.sign(
+                    header.alg,
+                    JSON.stringify(header),
+                    JSON.stringify(payload),
+                    COZE_CONFIG.privateKey
+                );
+            }
+
+            // 获取用户唯一标识
+            function getUserUid() {
+                let visitorId = localStorage.getItem('coze_visitor_id');
+                if (!visitorId) {
+                    visitorId = `visitor_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+                    localStorage.setItem('coze_visitor_id', visitorId);
+                }
+                return visitorId;
+            }
+
+            // 初始化Coze聊天
+            async function initCozeChat() {
+                try {
+                    const userUid = getUserUid();
+                    const jwtToken = generateCozeJwt(userUid);
+
+                    const response = await fetch("https://api.coze.cn/api/permission/oauth2/token", {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${jwtToken}`
+                        },
+                        body: JSON.stringify({
+                            grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer',
+                            duration_seconds: 900
+                        })
+                    });
+
+                    if (!response.ok) {
+                        throw new Error(`获取token失败: ${response.status}`);
+                    }
+
+                    const data = await response.json();
+
+                    new CozeWebSDK.WebChatClient({
+                        config: {
+                            bot_id: COZE_CONFIG.botId,
+                            isframe: false
+                        },
+                        componentProps: {
+                            title: 'AI对话助手'
+                        },
+                        auth: {
+                            type: 'token',
+                            token: data.access_token,
+                            onRefreshToken: () => data.access_token
+                        }
+                    });
+
+                    console.log('Coze聊天已初始化，用户ID:', userUid);
+                } catch (error) {
+                    console.error('初始化失败:', error.message);
+                }
+            }
+
+            // 初始化流程
+            async function init() {
+                try {
+                    await loadJwtLibrary();
+                    initCozeChat();
+                } catch (error) {
+                    console.error('初始化失败:', error.message);
+                }
+            }
+
+            if (document.readyState === 'complete') {
+                init();
+            } else {
+                window.addEventListener('load', init);
+            }
+        })();
+    </script>
+</body>
+</html>
+
+
